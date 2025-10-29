@@ -1,0 +1,144 @@
+{
+  "users": [
+    {
+      "id": 1761455887447,
+      "name": "patient",
+      "email": "patient@gmail.com",
+      "password": "$2b$10$XCb77gPC4DGF0Spws3dxoe/nkpvIZrqGoMiEkXy.lGz9Dm.LbOjAG",
+      "role": "patient"
+    },
+    {
+      "id": 1761455953035,
+      "name": "caretaker",
+      "email": "caretaker@gmail.com",
+      "password": "$2b$10$kRxeeZhaN4dh/rclil8p/uLz6TKUefWcQh9xntQ08SoO1qYghqeU.",
+      "role": "caretaker"
+    }
+  ],
+  "reminders": [
+    {
+      "id": 1761460082841,
+      "patient_email": "Unknown",
+      "caretaker_email": "",
+      "title": "dolo",
+      "description": "1",
+      "time_iso": "2025-10-26T05:31:00.000Z",
+      "taken": false
+    },
+    {
+      "id": 1761460495762,
+      "patient_email": "Unknown",
+      "caretaker_email": "",
+      "title": "dolo",
+      "description": "1",
+      "time_iso": "2025-10-26T06:38:00.000Z",
+      "taken": false
+    },
+    {
+      "id": 1761460529380,
+      "patient_email": "Unknown",
+      "caretaker_email": "",
+      "title": "gu",
+      "description": "2",
+      "time_iso": "2025-10-26T08:35:00.000Z",
+      "taken": false
+    },
+    {
+      "id": 1761460702250,
+      "patient_email": "Unknown",
+      "caretaker_email": "",
+      "title": "hi",
+      "description": "2",
+      "time_iso": "2025-10-26T06:44:00.000Z",
+      "taken": false
+    },
+    {
+      "id": 1761474711985,
+      "patient_email": "unknown@example.com",
+      "title": "dolo",
+      "description": "1",
+      "time_iso": "2025-10-26T16:05",
+      "taken": false
+    },
+    {
+      "id": 1761474812217,
+      "patient_email": "unknown@example.com",
+      "title": "hi",
+      "description": "1",
+      "time_iso": "2025-10-26T16:03",
+      "taken": false
+    },
+    {
+      "id": 1761484654183,
+      "patient_email": "unknown@example.com",
+      "caretaker_email": "",
+      "title": "dolo",
+      "description": "1",
+      "time_iso": "2025-10-26T17:17:00.000Z",
+      "taken": false
+    },
+    {
+      "id": 1761718343299,
+      "patientId": "1761457963554",
+      "caretakerId": "68f8e91a973df68140f97daa",
+      "name": "dolo",
+      "dosage": "1",
+      "time": "2025-10-29T06:17:00.000Z"
+    },
+    {
+      "id": 1761718361107,
+      "patientId": "1761457963554",
+      "caretakerId": "68f8e91a973df68140f97daa",
+      "name": "dolo",
+      "dosage": "2",
+      "time": "2025-10-29T06:16:00.000Z"
+    },
+    {
+      "id": 1761718388018,
+      "patientId": "1761457963554",
+      "caretakerId": "68f8e91a973df68140f97daa",
+      "name": "dolo",
+      "dosage": "1",
+      "time": "2025-10-29T06:14:00.000Z"
+    },
+    {
+      "id": 1761718718087,
+      "patientId": "1761457963554",
+      "caretakerId": "68f8e91a973df68140f97daa",
+      "name": "dolo",
+      "dosage": "1",
+      "time": "2025-10-29T06:21:00.000Z"
+    },
+    {
+      "id": 1761718747383,
+      "patientId": "1761457963554",
+      "caretakerId": "68f8e91a973df68140f97daa",
+      "name": "dolo",
+      "dosage": "2",
+      "time": "2025-10-29T06:20:00.000Z"
+    },
+    {
+      "id": 1761719451816,
+      "patientId": "1761457963554",
+      "caretakerId": "68f8e91a973df68140f97daa",
+      "name": "dolo",
+      "dosage": "1",
+      "time": "2025-10-29T06:34:00.000Z"
+    },
+    {
+      "id": 1761719745497,
+      "patientId": "1761457963554",
+      "caretakerId": "68f8e91a973df68140f97daa",
+      "name": "dolo",
+      "dosage": "1",
+      "time": "2025-10-29T06:40:00.000Z"
+    }
+  ],
+  "patients": [
+    {
+      "id": 1761457963554,
+      "email": "patient@gmail.com",
+      "name": "patient"
+    }
+  ]
+}
