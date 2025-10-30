@@ -3,19 +3,70 @@ const router = express.Router();
 const Caretaker = require('../models/Caretaker');
 const Patient = require('../models/Patient');
 
-// Test route
-router.get('/test', (req, res) => {
-  res.json({ message: 'Auth route is working!' });
+/* ---------------- REGISTER ---------------- */
+router.post('/register', async (req, res) => {
+  try {
+    const { name, email, password, role } = req.body;
+
+    if (!name || !email || !password || !role) {
+      return res.status(400).json({ success: false, message: 'All fields are required' });
+    }
+
+    let existingUser;
+    if (role === 'caretaker') {
+      existingUser = await Caretaker.findOne({ email });
+    } else {
+      existingUser = await Patient.findOne({ email });
+    }
+
+    if (existingUser) {
+      return res.status(400).json({ success: false, message: 'Email already registered' });
+    }
+
+    let user;
+    if (role === 'caretaker') {
+      user = new Caretaker({
+        name,
+        email,
+        phone: '123-456-7890',
+        password
+      });
+    } else {
+      user = new Patient({
+        name,
+        email,
+        phone: '123-456-7890',
+        age: 30,
+        medicalHistory: 'None',
+        caretakerId: null
+      });
+    }
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: 'Account created successfully',
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: role
+      }
+    });
+  } catch (error) {
+    console.error('❌ Registration error:', error);
+    res.status(500).json({ success: false, message: 'Server error: ' + error.message });
+  }
 });
 
-// Login route - FIXED: Now handles role field
+/* ---------------- LOGIN ---------------- */
 router.post('/login', async (req, res) => {
   try {
     console.log('🔐 Login attempt:', req.body);
     
     const { email, password, role } = req.body;
 
-    // Validate input
     if (!email || !password) {
       return res.status(400).json({ 
         success: false,
@@ -23,7 +74,6 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // For testing: Accept ANY email/password and create user if needed
     let user;
     
     if (role === 'caretaker') {
@@ -56,18 +106,18 @@ router.post('/login', async (req, res) => {
 
     console.log('✅ Login successful for:', email);
     
-    // Return success response
     res.json({
       success: true,
       message: 'Login successful',
       user: {
         id: user._id,
+        _id: user._id,
         name: user.name,
         email: user.email,
         phone: user.phone,
-        role: role // Include role in response
+        role: role
       },
-      token: 'mock-token-for-now'
+      token: 'mock-jwt-token-' + Date.now()
     });
 
   } catch (error) {
@@ -75,80 +125,6 @@ router.post('/login', async (req, res) => {
     res.status(500).json({ 
       success: false,
       error: 'Login failed: ' + error.message 
-    });
-  }
-});
-
-// Simple register route
-router.post('/register', async (req, res) => {
-  try {
-    const { name, email, password, phone, role } = req.body;
-
-    if (!name || !email || !password || !phone) {
-      return res.status(400).json({ 
-        success: false,
-        error: 'All fields are required' 
-      });
-    }
-
-    let user;
-    
-    if (role === 'caretaker') {
-      // Check if caretaker exists
-      const existing = await Caretaker.findOne({ email });
-      if (existing) {
-        return res.status(400).json({ 
-          success: false,
-          error: 'Caretaker already exists' 
-        });
-      }
-      
-      user = new Caretaker({
-        name,
-        email,
-        phone,
-        password
-      });
-    } else {
-      // For patient
-      const existing = await Patient.findOne({ email });
-      if (existing) {
-        return res.status(400).json({ 
-          success: false,
-          error: 'Patient already exists' 
-        });
-      }
-      
-      user = new Patient({
-        name,
-        email,
-        phone,
-        age: 25, // Default age
-        medicalHistory: 'None',
-        caretakerId: null
-      });
-    }
-
-    await user.save();
-
-    res.status(201).json({
-      success: true,
-      message: 'Registration successful',
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
-        role: role
-      },
-      token: 'mock-token-for-now'
-    });
-
-  } catch (error) {
-    console.error('Registration error:', error);
-    res.status(400).json({ 
-      success: false,
-      error: error.message 
     });
   }
 });

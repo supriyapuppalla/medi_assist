@@ -3,7 +3,7 @@ import api from "../../services/api";
 import AddMedicineModal from "./AddMedicineModal";
 import AddAppointmentModal from "./AddAppointmentModal";
 import AddExpiryModal from "./AddExpiryModal";
-import SendEmergencyModal from "./SendEmergencyModal";
+import SendEmergencyModal from "./EmergencyDashboard";
 
 export default function PatientActionsModal({ patient, onClose }) {
   const [medicines, setMedicines] = useState([]);

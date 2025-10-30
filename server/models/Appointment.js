@@ -11,7 +11,7 @@ const appointmentSchema = new mongoose.Schema({
     ref: 'Caretaker', 
     required: true 
   },
-  doctorName: { 
+  doctor: { 
     type: String, 
     required: true,
     trim: true
@@ -19,6 +19,10 @@ const appointmentSchema = new mongoose.Schema({
   date: { 
     type: Date, 
     required: true 
+  },
+  notes: {
+    type: String,
+    default: ''
   },
   status: {
     type: String,

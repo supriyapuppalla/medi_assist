@@ -2,7 +2,8 @@ const mongoose = require('mongoose');
 
 const EmergencySchema = new mongoose.Schema({
   patientId: { 
-    type: String, 
+    type: mongoose.Schema.Types.ObjectId, 
+    ref: 'Patient',
     required: true 
   },
   message: { 

@@ -15,59 +15,69 @@ export default function EmergencyAlerts() {
 
   useEffect(() => {
     fetchEmergencies();
+    // optional: poll every 10s to get fresh status
+    const id = setInterval(fetchEmergencies, 10000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const fetchEmergencies = async () => {
     if (!user?._id) return;
-    
     try {
-      const res = await api.get(`/emergency/patient/${user._id}`);
-      setEmergencies(res.data.emergencies || []);
-      
-      // Check for active emergency
-      const active = res.data.emergencies.find(e => e.status === 'active');
-      setActiveEmergency(active || null);
+      // GET by patientId via query parameter
+      const res = await api.get(`/emergency?patientId=${user._id}`);
+      if (res.data?.success) {
+        setEmergencies(res.data.emergencies || []);
+        const active = (res.data.emergencies || []).find(e => e.status === 'active');
+        setActiveEmergency(active || null);
+      } else {
+        setEmergencies([]);
+        setActiveEmergency(null);
+      }
     } catch (err) {
       console.error('Error fetching emergencies:', err);
+      setEmergencies([]);
+      setActiveEmergency(null);
     }
   };
 
   const sendEmergency = async () => {
     if (!user?._id) return;
-    
+    // confirmation dialog
+    const confirmed = window.confirm('Send emergency alert to your caretakers now?');
+    if (!confirmed) return;
+
     setLoading(true);
     setMessage('');
 
     try {
-      // Get user's location if available
+      // try to get location if user hasn't typed one
       let userLocation = location;
       if (!userLocation && navigator.geolocation) {
         try {
           const position = await new Promise((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(resolve, reject);
+            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 6000 });
           });
-          userLocation = `Lat: ${position.coords.latitude}, Lng: ${position.coords.longitude}`;
+          userLocation = `Lat: ${position.coords.latitude.toFixed(6)}, Lng: ${position.coords.longitude.toFixed(6)}`;
         } catch (geoErr) {
-          console.log('Could not get location:', geoErr);
-          userLocation = 'Location access denied or unavailable';
+          // ignore: user can still send without precise location
+          userLocation = location || 'Location unavailable';
         }
       }
 
       const payload = {
         patientId: user._id,
         message: 'Emergency assistance requested!',
-        location: userLocation
+        location: userLocation || 'Location not provided'
       };
 
       const response = await api.post('/emergency', payload);
-      
-      if (response.data.success) {
+
+      if (response.data?.success) {
         setMessage('🚨 Emergency alert sent to your caretakers!');
         setActiveEmergency(response.data.emergency);
-        fetchEmergencies();
-        
-        // Auto-clear message after 5 seconds
-        setTimeout(() => setMessage(''), 5000);
+        await fetchEmergencies();
+        setTimeout(() => setMessage(''), 6000);
       } else {
         setMessage('Failed to send emergency alert');
       }
@@ -81,17 +91,13 @@ export default function EmergencyAlerts() {
 
   const endEmergency = async (emergencyId) => {
     if (!window.confirm('Are you sure the emergency is over?')) return;
-    
     try {
       const response = await api.patch(`/emergency/${emergencyId}/end`);
-      
-      if (response.data.success) {
+      if (response.data?.success) {
         setMessage('✅ Emergency marked as resolved');
         setActiveEmergency(null);
         fetchEmergencies();
-      } else {
-        setMessage('Failed to end emergency');
-      }
+      } else setMessage('Failed to end emergency');
     } catch (err) {
       console.error('End emergency error:', err);
       setMessage('Failed to end emergency');
@@ -100,17 +106,13 @@ export default function EmergencyAlerts() {
 
   const cancelEmergency = async (emergencyId) => {
     if (!window.confirm('Cancel this emergency alert?')) return;
-    
     try {
-      const response = await api.patch(`/emergency/${emergencyId}/status`, {
-        status: 'cancelled'
-      });
-      
-      if (response.data.success) {
+      const response = await api.patch(`/emergency/${emergencyId}/status`, { status: 'cancelled' });
+      if (response.data?.success) {
         setMessage('Emergency alert cancelled');
         setActiveEmergency(null);
         fetchEmergencies();
-      }
+      } else setMessage('Failed to cancel emergency');
     } catch (err) {
       console.error('Cancel emergency error:', err);
       setMessage('Failed to cancel emergency');
@@ -143,7 +145,7 @@ export default function EmergencyAlerts() {
           </div>
         )}
 
-        {/* Emergency Button */}
+        {/* Emergency Button Card */}
         <div className="bg-white rounded-xl shadow-lg p-8 mb-8 text-center">
           {activeEmergency ? (
             <div>
@@ -161,7 +163,7 @@ export default function EmergencyAlerts() {
               <p className="text-gray-600 mb-6">
                 Sent: {new Date(activeEmergency.createdAt).toLocaleString()}
               </p>
-              
+
               <div className="flex justify-center gap-4">
                 <button
                   onClick={() => endEmergency(activeEmergency._id)}
@@ -184,9 +186,9 @@ export default function EmergencyAlerts() {
                 Emergency Assistance
               </h2>
               <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
-                Use this button only in case of real emergencies. This will immediately notify all your caretakers and they will respond as soon as possible.
+                Use this button only in case of real emergencies. This will immediately notify all your caretakers.
               </p>
-              
+
               {/* Location Input */}
               <div className="mb-6 max-w-md mx-auto">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -201,11 +203,11 @@ export default function EmergencyAlerts() {
                   className="w-full p-3 border border-gray-300 rounded-lg focus:border-red-500 focus:ring-1 focus:ring-red-500"
                 />
               </div>
-              
+
               <button
                 onClick={sendEmergency}
                 disabled={loading}
-                className="bg-red-600 text-white px-8 py-4 rounded-lg hover:bg-red-700 disabled:bg-red-400 transition-colors text-lg font-semibold animate-pulse"
+                className="bg-red-600 text-white px-8 py-4 rounded-lg hover:bg-red-700 disabled:bg-red-400 transition-colors text-lg font-semibold"
               >
                 {loading ? (
                   <div className="flex items-center gap-2">
@@ -225,7 +227,7 @@ export default function EmergencyAlerts() {
           <h2 className="text-xl font-semibold text-gray-800 mb-4">
             Emergency History
           </h2>
-          
+
           {emergencies.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
               <FaExclamationTriangle className="text-4xl mx-auto mb-3 opacity-50" />
@@ -234,55 +236,29 @@ export default function EmergencyAlerts() {
           ) : (
             <div className="space-y-4">
               {emergencies.map((emergency) => (
-                <div 
-                  key={emergency._id} 
-                  className={`p-4 border rounded-lg ${
-                    emergency.status === 'active' ? 'bg-red-50 border-red-200' :
-                    emergency.status === 'resolved' ? 'bg-green-50 border-green-200' :
-                    'bg-gray-50 border-gray-200'
-                  }`}
+                <div
+                  key={emergency._id}
+                  className={`p-4 border rounded-lg ${emergency.status === 'active' ? 'bg-red-50 border-red-200' : emergency.status === 'resolved' ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'}`}
                 >
                   <div className="flex justify-between items-start">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <FaExclamationTriangle className={
-                          emergency.status === 'active' ? 'text-red-600' :
-                          emergency.status === 'resolved' ? 'text-green-600' :
-                          'text-gray-600'
-                        } />
-                        <span className={`font-semibold ${
-                          emergency.status === 'active' ? 'text-red-700' :
-                          emergency.status === 'resolved' ? 'text-green-700' :
-                          'text-gray-700'
-                        }`}>
-                          {emergency.status === 'active' ? 'ACTIVE EMERGENCY' :
-                           emergency.status === 'resolved' ? 'RESOLVED' : 'CANCELLED'}
+                        <FaExclamationTriangle className={emergency.status === 'active' ? 'text-red-600' : emergency.status === 'resolved' ? 'text-green-600' : 'text-gray-600'} />
+                        <span className={`font-semibold ${emergency.status === 'active' ? 'text-red-700' : emergency.status === 'resolved' ? 'text-green-700' : 'text-gray-700'}`}>
+                          {emergency.status === 'active' ? 'ACTIVE EMERGENCY' : emergency.status === 'resolved' ? 'RESOLVED' : 'CANCELLED'}
                         </span>
                       </div>
-                      
+
                       <div className="text-sm text-gray-600 space-y-1">
-                        <div>
-                          <span className="font-medium">Message:</span> {emergency.message}
-                        </div>
-                        <div>
-                          <span className="font-medium">Location:</span> {emergency.location}
-                        </div>
-                        <div>
-                          <span className="font-medium">Sent:</span> {new Date(emergency.createdAt).toLocaleString()}
-                        </div>
-                        {emergency.endedAt && (
-                          <div>
-                            <span className="font-medium">Ended:</span> {new Date(emergency.endedAt).toLocaleString()}
-                          </div>
-                        )}
+                        <div><span className="font-medium">Message:</span> {emergency.message}</div>
+                        <div><span className="font-medium">Location:</span> {emergency.location}</div>
+                        <div><span className="font-medium">Sent:</span> {new Date(emergency.createdAt).toLocaleString()}</div>
+                        {emergency.endedAt && <div><span className="font-medium">Ended:</span> {new Date(emergency.endedAt).toLocaleString()}</div>}
                       </div>
                     </div>
-                    
+
                     {emergency.status === 'active' && (
-                      <button
-                        onClick={() => endEmergency(emergency._id)}
-                        className="flex items-center gap-1 bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700"
-                      >
+                      <button onClick={() => endEmergency(emergency._id)} className="flex items-center gap-1 bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700">
                         <FaCheck /> End
                       </button>
                     )}

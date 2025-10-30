@@ -157,7 +157,7 @@ export default function PatientPage() {
 
     const fetchAppointments = async (patientId) => {
       try {
-        const res = await api.get(`/appointments?patientId=${patientId}`);
+        const res = await api.get(`/appointments/${patientId}`);
         console.log('📅 Appointments found:', res.data.appointments?.length || 0);
         setAppointments(res.data.appointments || []);
       } catch (err) {

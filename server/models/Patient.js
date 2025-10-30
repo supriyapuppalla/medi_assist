@@ -14,7 +14,7 @@ const patientSchema = new mongoose.Schema({
   },
   age: {
     type: Number,
-    required: true
+    default: 30  // Changed from required to default
   },
   medicalHistory: {
     type: String,
@@ -22,7 +22,7 @@ const patientSchema = new mongoose.Schema({
   },
   phone: {
     type: String,
-    required: true
+    default: 'Not provided'  // Changed from required to default
   },
   caretakerId: {
     type: mongoose.Schema.Types.ObjectId,

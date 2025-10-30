@@ -43,20 +43,19 @@ router.post('/', async (req, res) => {
 // Get appointments
 router.get('/', async (req, res) => {
   try {
-    const { patientId, caretakerId } = req.query;
-    const filter = {};
-    
-    if (patientId && patientId !== 'undefined') filter.patientId = patientId;
-    if (caretakerId && caretakerId !== 'undefined') filter.caretakerId = caretakerId;
+    const { patientId } = req.query;
+    if (!patientId)
+      return res.status(400).json({ success: false, message: 'Patient ID required' });
 
-    const appointments = await Appointment.find(filter).sort({ date: 1 });
-
+    console.log("📅 Fetching appointments with filter:", { patientId });
+    const appointments = await Appointment.find({ patientId });
     res.json({ success: true, appointments });
   } catch (err) {
-    console.error('Appointments fetch error:', err);
-    res.status(500).json({ success: false, message: 'Server error' });
+    console.error("Error fetching appointments:", err);
+    res.status(500).json({ success: false, message: 'Server error fetching appointments' });
   }
 });
+
 
 // Delete appointment
 router.delete('/:id', async (req, res) => {
